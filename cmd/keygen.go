@@ -52,10 +52,17 @@ func genAuthKey(cmd *cobra.Command, args []string) {
 		kgconfig.KeyType = "billing"
 	}
 
-	authKey, err := keyBuilder(kgconfig.AppContract, kgconfig.PrivateKey)
+	_, err := keyBuilder(kgconfig.AppContract, kgconfig.PrivateKey)
+	if err != nil {
+		logrus.WithFields(logrus.Fields{
+			"APPContract": kgconfig.AppContract,
+			"AuthKeyType": kgconfig.KeyType,
+		}).WithError(err).Error("Failed to generate auth key")
+		return
+	}
+
 	logrus.WithFields(logrus.Fields{
 		"APPContract": kgconfig.AppContract,
 		"AuthKeyType": kgconfig.KeyType,
-		"AuthKey":     authKey,
-	}).WithError(err).Info("Auth key generated")
+	}).Info("Auth key generated")
 }
