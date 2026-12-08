@@ -96,10 +96,7 @@ func Openweb3VipSubscriptionMiddleware(option *VipSubscriptionMiddlewareOption) 
 			ctx = context.WithValue(ctx, CtxKeyVipSubscriptionStatus, ss)
 
 			if ss.Error == nil {
-				logrus.WithFields(logrus.Fields{
-					"apiKey":  ss.apiKey,
-					"vipInfo": ss.VipInfo,
-				}).Debug("VIP subscription middleware called successfully")
+				logrus.WithField("vipInfo", ss.VipInfo).Debug("VIP subscription middleware called successfully")
 
 				continuousErrCount = 0
 				vipApiKeyCache.Add(ss.apiKey, ss.VipInfo)
@@ -116,7 +113,7 @@ func Openweb3VipSubscriptionMiddleware(option *VipSubscriptionMiddlewareOption) 
 				}
 
 				logger := logrus.WithFields(logrus.Fields{
-					"msg":                       msg,
+					"method":                    msg.Method,
 					"skipError":                 ss.skipError,
 					"propagateNonBusinessError": option.PropagateNonBusinessError,
 				}).WithError(ss.Error)
@@ -163,10 +160,7 @@ func HttpVipSubscriptionMiddleware(option *VipSubscriptionMiddlewareOption) Http
 			r = r.WithContext(ctx)
 
 			if ss.Error == nil {
-				logrus.WithFields(logrus.Fields{
-					"apiKey":  ss.apiKey,
-					"vipInfo": ss.VipInfo,
-				}).Debug("VIP subscription middleware called successfully")
+				logrus.WithField("vipInfo", ss.VipInfo).Debug("VIP subscription middleware called successfully")
 
 				continuousErrCount = 0
 				vipApiKeyCache.Add(ss.apiKey, ss.VipInfo)
@@ -184,7 +178,7 @@ func HttpVipSubscriptionMiddleware(option *VipSubscriptionMiddlewareOption) Http
 				}
 
 				logger := logrus.WithFields(logrus.Fields{
-					"request":                   r,
+					"method":                    r.Method, // The request URL can contain the API key.
 					"skipError":                 ss.skipError,
 					"propagateNonBusinessError": option.PropagateNonBusinessError,
 				}).WithError(ss.Error)

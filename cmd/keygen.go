@@ -1,10 +1,10 @@
 package cmd
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/Conflux-Chain/web3pay-service/util"
-	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +19,7 @@ var (
 	genKeyCmd = &cobra.Command{
 		Use:   "genkey",
 		Short: "Generate billing or API auth key",
-		Run:   genAuthKey,
+		RunE:  genAuthKey,
 	}
 )
 
@@ -44,18 +44,17 @@ func init() {
 	genKeyCmd.MarkFlagRequired("privk")
 }
 
-func genAuthKey(cmd *cobra.Command, args []string) {
+func genAuthKey(cmd *cobra.Command, args []string) error {
 	keyBuilder := util.BuildBillingKey
 	if strings.EqualFold(kgconfig.KeyType, "api") { // API key
 		keyBuilder = util.BuildApiKey
-	} else {
-		kgconfig.KeyType = "billing"
 	}
 
 	authKey, err := keyBuilder(kgconfig.AppContract, kgconfig.PrivateKey)
-	logrus.WithFields(logrus.Fields{
-		"APPContract": kgconfig.AppContract,
-		"AuthKeyType": kgconfig.KeyType,
-		"AuthKey":     authKey,
-	}).WithError(err).Info("Auth key generated")
+	if err != nil {
+		return fmt.Errorf("generate auth key: %w", err)
+	}
+
+	_, err = fmt.Fprintln(cmd.OutOrStdout(), authKey)
+	return err
 }
